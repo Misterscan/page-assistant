@@ -6,7 +6,7 @@
 
 import GEMINI_API_KEY from '../config.js';
 
-const MODEL   = 'gemini-3.1-flash-lite-preview';
+const MODEL   = 'gemini-3.1-flash-lite';
 const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 /**
