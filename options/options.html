@@ -16,6 +16,20 @@
 
     <main class="main">
       <div class="card">
+        <h2>OpenAI API Key</h2>
+        <p class="desc">
+          Stored in this browser's extension storage and sent to OpenAI only when you use a GPT model.
+          It is not included in conversation history.
+        </p>
+        <div class="key-row">
+          <input id="openai-api-key" type="password" autocomplete="off" spellcheck="false" placeholder="No OpenAI key saved" aria-label="OpenAI API key" />
+          <button id="btn-save-openai-key" class="btn primary" type="button">Save key</button>
+          <button id="btn-clear-openai-key" class="btn secondary" type="button">Remove</button>
+        </div>
+        <div id="openai-key-status" class="status" aria-live="polite"></div>
+      </div>
+
+      <div class="card">
         <h2>Custom System Prompt</h2>
         <p class="desc">
           Customize how Page Assistant responds by changing its core instructions.

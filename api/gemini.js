@@ -6,8 +6,8 @@
 
 import GEMINI_API_KEY from '../config.js';
 
-const MODEL   = 'gemini-3.1-flash-lite-preview';
-const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
 
 /**
  * Call the Gemini generateContent endpoint with a full multi-turn conversation.
@@ -22,11 +22,11 @@ const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL
  * @returns {Promise<{text: string, usage: object}>} An object with the assistant's plain-text response and usage metadata.
  * @throws {Error}  Descriptive error for HTTP failures, safety blocks, or empty responses.
  */
-export async function callGemini({ contents, systemInstruction }) {
+export async function callGemini({ contents, systemInstruction, model = DEFAULT_MODEL }) {
   let response;
 
   try {
-    response = await fetch(`${API_URL}?key=${GEMINI_API_KEY}`, {
+    response = await fetch(`${API_URL}/${encodeURIComponent(model)}:generateContent?key=${GEMINI_API_KEY}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
