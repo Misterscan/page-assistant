@@ -11,6 +11,11 @@ body {
   margin: 0 auto;
 }
 
+.main {
+  display: grid;
+  gap: 16px;
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -62,6 +67,27 @@ textarea {
 }
 
 textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.key-row input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font: 13px ui-monospace, monospace;
+}
+
+.key-row input:focus {
   outline: none;
   border-color: #3b82f6;
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);

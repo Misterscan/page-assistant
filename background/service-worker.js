@@ -20,6 +20,19 @@
  */
 
 import { callGemini } from '../api/gemini.js';
+import { callOpenAI } from '../api/openai.js';
+
+const DEFAULT_MODEL_SELECTION = 'gemini:gemini-3.1-flash-lite';
+const AVAILABLE_MODELS = {
+  'gemini:gemini-3.1-flash-lite': { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
+  'gemini:gemini-3.5-flash-lite': { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
+  'gemini:gemini-3.6-flash': { provider: 'gemini', model: 'gemini-3.6-flash' },
+  'gemini:gemini-3.8-flash': { provider: 'gemini', model: 'gemini-3.8-flash' },
+  'gemini:gemini-3.1-pro-preview': { provider: 'gemini', model: 'gemini-3.1-pro-preview' },
+  'openai:gpt-6-luna': { provider: 'openai', model: 'gpt-6-luna' },
+  'openai:gpt-6.1-sol': { provider: 'openai', model: 'gpt-6.1-sol' },
+  'openai:gpt-6-astra': { provider: 'openai', model: 'gpt-6-astra' },
+};
 
 // Setup side panel behavior to open on action click
 chrome.sidePanel
@@ -90,7 +103,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
 // ─── Core handler ─────────────────────────────────────────────────────────────
 
-async function handleAnalyze({ task, question, conversationHistory, tabId }) {
+async function handleAnalyze({ task, question, conversationHistory, tabId, selectedModel }) {
   // 1. Inject the content script (idempotent — the script self-guards)
   let currentUrl = '';
   try {
@@ -158,10 +171,34 @@ async function handleAnalyze({ task, question, conversationHistory, tabId }) {
   ];
 
   // 6. Call the Gemini API
-  const prefs = await chrome.storage.local.get('systemInstruction');
+  const prefs = await chrome.storage.local.get(['systemInstruction', 'openaiApiKey']);
   const systemInstruction = prefs.systemInstruction || DEFAULT_SYSTEM_INSTRUCTION;
+  const modelConfig = AVAILABLE_MODELS[selectedModel] ?? AVAILABLE_MODELS[DEFAULT_MODEL_SELECTION];
+  const openAiSystemInstruction = !prefs.systemInstruction
+    ? DEFAULT_SYSTEM_INSTRUCTION.replace(
+      'If [PAGE_CONTENT] lacks the necessary depth, execute a surgical Google Search strictly confined to the domain/path of [CONTEXT_URL].',
+      'If [PAGE_CONTENT] lacks necessary detail, state the limitation clearly. Do not claim to search sources that were not provided.'
+    )
+    : systemInstruction;
 
-  const response = await callGemini({ contents, systemInstruction });
+  let response;
+  if (modelConfig.provider === 'openai') {
+    if (!prefs.openaiApiKey) {
+      throw new Error('Add your OpenAI API key in API keys before choosing a GPT model.');
+    }
+    response = await callOpenAI({
+      contents,
+      systemInstruction: openAiSystemInstruction,
+      apiKey: prefs.openaiApiKey,
+      model: modelConfig.model,
+    });
+  } else {
+    response = await callGemini({
+      contents,
+      systemInstruction,
+      model: modelConfig.model,
+    });
+  }
 
   return {
     success:         true,

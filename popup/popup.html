@@ -39,6 +39,25 @@
       </div>
     </header>
 
+    <div class="model-picker">
+      <label for="model-select">Model</label>
+      <select id="model-select" aria-label="Choose AI model">
+        <optgroup label="Gemini">
+          <option value="gemini:gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite</option>
+          <option value="gemini:gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite</option>
+          <option value="gemini:gemini-3.6-flash">Gemini 3.6 Flash</option>
+          <option value="gemini:gemini-3.8-flash">Gemini 3.8 Flash</option>
+          <option value="gemini:gemini-3.1-pro-preview">Gemini 3.1 Pro (Preview)</option>
+        </optgroup>
+        <optgroup label="OpenAI GPT">
+          <option value="openai:gpt-6-luna">GPT-6 Luna</option>
+          <option value="openai:gpt-6.1-sol">GPT-6.1 Sol</option>
+          <option value="openai:gpt-6-astra">GPT-6 Astra</option>
+        </optgroup>
+      </select>
+      <button class="btn-settings" id="btn-settings" type="button">API keys</button>
+    </div>
+
     <!-- ── Page info bar (shown after first successful extraction) ─── -->
     <div id="page-info" class="page-info hidden" aria-live="polite">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="none"

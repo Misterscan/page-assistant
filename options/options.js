@@ -39,10 +39,14 @@ Evaluate [USER_QUERY] against the backdrop of [PAGE_CONTENT] and [CONTEXT_URL]. 
   const btnSave = document.getElementById('btn-save');
   const btnReset = document.getElementById('btn-reset');
   const statusEl = document.getElementById('status');
+  const openAiKeyInput = document.getElementById('openai-api-key');
+  const btnSaveOpenAiKey = document.getElementById('btn-save-openai-key');
+  const btnClearOpenAiKey = document.getElementById('btn-clear-openai-key');
+  const openAiKeyStatus = document.getElementById('openai-key-status');
 
-  // Load existing option
-  chrome.storage.local.get(['systemInstruction'], (result) => {
+  chrome.storage.local.get(['systemInstruction', 'openaiApiKey'], (result) => {
     txtPrompt.value = result.systemInstruction !== undefined ? result.systemInstruction : DEFAULT_SYSTEM_INSTRUCTION;
+    openAiKeyInput.placeholder = result.openaiApiKey ? 'Key saved. Enter a new key to replace it.' : 'No OpenAI key saved';
   });
 
   function saveOptions() {
@@ -65,6 +69,36 @@ Evaluate [USER_QUERY] against the backdrop of [PAGE_CONTENT] and [CONTEXT_URL]. 
     }, 3000);
   }
 
+  function saveOpenAiKey() {
+    const apiKey = openAiKeyInput.value.trim();
+    if (!apiKey) {
+      showOpenAiKeyStatus('Enter an API key to save.');
+      return;
+    }
+    chrome.storage.local.set({ openaiApiKey: apiKey }, () => {
+      openAiKeyInput.value = '';
+      openAiKeyInput.placeholder = 'Key saved. Enter a new key to replace it.';
+      showOpenAiKeyStatus('OpenAI key saved locally.');
+    });
+  }
+
+  function clearOpenAiKey() {
+    chrome.storage.local.remove('openaiApiKey', () => {
+      openAiKeyInput.value = '';
+      openAiKeyInput.placeholder = 'No OpenAI key saved';
+      showOpenAiKeyStatus('OpenAI key removed.');
+    });
+  }
+
+  function showOpenAiKeyStatus(message) {
+    openAiKeyStatus.textContent = message;
+    setTimeout(() => {
+      openAiKeyStatus.textContent = '';
+    }, 3000);
+  }
+
   btnSave.addEventListener('click', saveOptions);
   btnReset.addEventListener('click', resetOptions);
+  btnSaveOpenAiKey.addEventListener('click', saveOpenAiKey);
+  btnClearOpenAiKey.addEventListener('click', clearOpenAiKey);
 });

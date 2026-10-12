@@ -2,7 +2,7 @@
 
 A Chrome Extension that acts as an AI copilot for any web page you're viewing.
 Ask questions, get summaries, extract key information, and have follow-up
-conversations — all powered by **Google Gemini 3.1 Flash-Lite**.
+conversations — powered by selectable Google Gemini and OpenAI GPT models.
 
 ---
 
@@ -16,11 +16,12 @@ conversations — all powered by **Google Gemini 3.1 Flash-Lite**.
 - **Explain Selection** — Highlight any text on the page and get an instant explanation
 - **Multi-page Crawling** — Automatically follows "Next" pagination links to read up to 10 consecutive pages (ideal for forum threads and long articles)
 - **Ask anything** — Type a custom question and have a multi-turn conversation
-- **Google Search Fallback** — Can browse via Google Search if direct page scraping fails
+- **Model Selection** — Choose from supported Gemini and GPT models in the side panel
+- **Google Search Fallback** — Gemini can browse via Google Search if direct page scraping fails
 - **Persistent History** — Your conversations are stored per session, so you never lose context
 - **Markdown Rendering** — Full support for bold, lists, and code blocks using `marked.js` and `DOMPurify`
 - **Conversation Export** — Download your chats as Markdown
-- **Token Counter** — Shows exactly how many tokens Gemini used
+- **Token Counter** — Shows token usage for the selected model
 - **Custom System Prompt** — Tweak the assistant's persona via the extension options page
 - **Fast Shortcut** — Accessible quickly via `Cmd/Ctrl+Shift+P`
 - **Auto dark/light theme** — Follows your system preference
@@ -34,6 +35,7 @@ conversations — all powered by **Google Gemini 3.1 Flash-Lite**.
 - [Node.js](https://nodejs.org/) v18 or later (only needed for setup)
 - Chrome 116 or later
 - A [Gemini API key](https://aistudio.google.com/apikey) (free tier available)
+- An OpenAI API key is optional and required only when selecting a GPT model
 
 ### Steps
 
@@ -67,6 +69,7 @@ The script will:
 **4. Use it**
 
 Click the **Page Assistant** icon in your Chrome toolbar while on any webpage.
+To use a GPT model, open **API keys** in the side panel and save your OpenAI API key in Options.
 
 ---
 
@@ -105,8 +108,8 @@ Click the **Page Assistant** icon in your Chrome toolbar while on any webpage.
 4. **`service-worker.js`** grabs the current tab URL and injects `content-script.js` into the active tab
 5. The service worker sends `getContent` (or `getSelection`) to the content script
 6. **`content-script.js`** extracts readable text from the page, strips noise elements, and returns it. If this fails due to permissions, it falls back to the URL.
-7. The service worker builds a prompt and calls **`api/gemini.js`**
-8. `gemini.js` POSTs to `https://generativelanguage.googleapis.com/...gemini-3.1-flash-lite-preview` with Grounding/Google Search enabled.
+7. The service worker builds a prompt and routes it to the selected Gemini or GPT model
+8. `gemini.js` calls the Gemini API with Google Search grounding; `openai.js` calls the OpenAI Responses API.
 9. The response and token usage flows back through the service worker to the popup
 10. **`popup.js`** saves the history to `chrome.storage.local` and renders the answer with full markdown support (via `marked.js` and `DOMPurify`).
 
@@ -115,8 +118,8 @@ Click the **Page Assistant** icon in your Chrome toolbar while on any webpage.
 | Concern | Behaviour |
 |---|---|
 | Automatic page reading | Never. Content is only extracted after a user action in the Side Panel. |
-| Data storage | Conversation history is saved locally via `chrome.storage.local` to persist across sessions but never leaves your computer. |
-| What's sent to Google | The page text/URL and your question. |
+| Data storage | Conversation history and the optional OpenAI key are saved locally via `chrome.storage.local`. |
+| What's sent to the model provider | The page text/URL and your question are sent to Google or OpenAI, depending on the selected model. |
 | Long pages | Scrapes the full active page and automatically follows "next" links to read up to 10 consecutive pages. A Token Count appears when finished.|
 
 ### Permissions
@@ -167,15 +170,16 @@ page-assistant/
 │   └── content-script.js       # Injected on demand; extracts page text
 │
 └── api/
-    └── gemini.js               # Gemini REST client (imported by SW)
+    ├── gemini.js               # Gemini REST client (imported by SW)
+    └── openai.js               # OpenAI Responses API client (imported by SW)
 ```
 
 ---
 
-## Updating your API key
+## Managing API keys
 
-Delete `config.js` and re-run `node setup.js`, or edit `config.js` directly.  
-After changing the key, reload the extension at `chrome://extensions`.
+Delete `config.js` and re-run `node setup.js`, or edit it directly, to change the Gemini key.
+Manage the optional OpenAI key from **API keys** in the side panel Options page. Both keys are used only by the background service worker for requests to their respective providers.
 
 ---
 

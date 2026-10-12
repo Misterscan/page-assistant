@@ -33,6 +33,7 @@
    */
   let displayHistory = [];
   let lastTokens = null;
+  let selectedModel = 'gemini:gemini-3.1-flash-lite';
 
   let isLoading = false;
 
@@ -44,6 +45,8 @@
   const btnSend        = document.getElementById('btn-send');
   const btnClear       = document.getElementById('btn-clear');
   const btnExport      = document.getElementById('btn-export');
+  const btnSettings    = document.getElementById('btn-settings');
+  const modelSelect    = document.getElementById('model-select');
   const loadingEl      = document.getElementById('loading');
   const loadingText    = document.getElementById('loading-text');
   const pageInfoEl     = document.getElementById('page-info');
@@ -54,7 +57,11 @@
   // ─── Init ──────────────────────────────────────────────────────────────────
 
   // Restore history from storage
-  chrome.storage.local.get(['conversationHistory', 'displayHistory', 'pageInfoShown', 'pageTitle', 'truncated'], (result) => {
+  chrome.storage.local.get(['conversationHistory', 'displayHistory', 'pageInfoShown', 'pageTitle', 'truncated', 'selectedModel'], (result) => {
+    if (result.selectedModel && modelSelect.querySelector(`option[value="${result.selectedModel}"]`)) {
+      selectedModel = result.selectedModel;
+      modelSelect.value = selectedModel;
+    }
     if (result.conversationHistory) conversationHistory = result.conversationHistory;
     if (result.pageInfoShown) pageInfoShown = result.pageInfoShown;
     
@@ -110,6 +117,12 @@
 
   btnExport.addEventListener('click', exportConversation);
   btnClear.addEventListener('click', clearConversation);
+  btnSettings.addEventListener('click', () => chrome.runtime.openOptionsPage());
+
+  modelSelect.addEventListener('change', () => {
+    selectedModel = modelSelect.value;
+    chrome.storage.local.set({ selectedModel });
+  });
 
   // ─── Core logic ────────────────────────────────────────────────────────────
 
@@ -150,7 +163,7 @@
 
     let response;
     try {
-      response = await sendMessage({ action: 'analyze', task, question, conversationHistory, tabId: currentTabId });
+      response = await sendMessage({ action: 'analyze', task, question, conversationHistory, tabId: currentTabId, selectedModel });
     } catch (err) {
       setLoading(false);
       const errorMsg = 'Could not reach the assistant. Make sure the extension is enabled and try again.';
