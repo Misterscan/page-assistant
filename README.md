@@ -52,7 +52,6 @@ node setup.js
 ```
 
 The script will:
-- Generate the extension icon files (`icons/icon16.png`, `icon48.png`, `icon128.png`)
 - Prompt you to paste your Gemini API key
 - Write `config.js` (gitignored — never committed)
 
