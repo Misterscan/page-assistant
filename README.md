@@ -51,7 +51,6 @@ node setup.js
 ```
 
 The script will:
-- Generate the extension icon files (`icons/icon16.png`, `icon48.png`, `icon128.png`)
 - Prompt you to paste your Gemini API key
 - Write `config.js` (gitignored — never committed)
 
@@ -135,7 +134,7 @@ To use a GPT model, open **API keys** from the popup or sidebar and save your Op
 ## File structure
 
 ```
-my-personal-extension-helper/
+page-assistant/
 ├── manifest.json               # MV3 extension manifest
 ├── config.js                   # Gitignored — your Gemini API key
 ├── config.example.js           # Template for config.js

@@ -1,14 +1,14 @@
 /**
  * api/openai.js
- * Thin wrapper around the OpenAI Responses API.
- * Imported only by the background service worker (ES module context).
+ * Thin wrapper around the OpenAI Chat Completions API.
+ * Import only from the background service worker (ES module context).
  */
 
 const API_URL = 'https://api.openai.com/v1/responses';
 const DEFAULT_MODEL = 'gpt-6-luna';
 
 /**
- * Call OpenAI with a multi-turn conversation in Gemini content format.
+ * Call the OpenAI Responses API with a multi-turn conversation in Gemini content format.
  *
  * @param {object} params
  * @param {Array<{role: string, parts: Array<{text: string}>}>} params.contents
@@ -16,6 +16,7 @@ const DEFAULT_MODEL = 'gpt-6-luna';
  * @param {string} params.apiKey OpenAI API key.
  * @param {string} [params.model]
  * @returns {Promise<{text: string, usage: object}>}
+ * @throws {Error} Descriptive error for invalid input, HTTP failures, or empty responses.
  */
 export async function callOpenAI({ contents, systemInstruction, apiKey, model = DEFAULT_MODEL }) {
   if (!apiKey) {
