@@ -22,16 +22,16 @@
 import { callGemini } from '../api/gemini.js';
 import { callOpenAI } from '../api/openai.js';
 
-const DEFAULT_MODEL_SELECTION = 'gemini:gemini-3.1-flash-lite';
+const DEFAULT_MODEL_SELECTION = 'gemini:gemini-3.5-flash-lite';
 const AVAILABLE_MODELS = {
-  'gemini:gemini-3.1-flash-lite': { provider: 'gemini', model: 'gemini-3.1-flash-lite' },
   'gemini:gemini-3.5-flash-lite': { provider: 'gemini', model: 'gemini-3.5-flash-lite' },
-  'gemini:gemini-3.6-flash': { provider: 'gemini', model: 'gemini-3.6-flash' },
   'gemini:gemini-3.8-flash': { provider: 'gemini', model: 'gemini-3.8-flash' },
-  'gemini:gemini-3.1-pro-preview': { provider: 'gemini', model: 'gemini-3.1-pro-preview' },
+  'gemini:gemini-4-hydrogen': { provider: 'gemini', model: 'gemini-4-hydrogen' },
+  'gemini:gemini-4-neon': { provider: 'gemini', model: 'gemini-4-neon' },
   'openai:gpt-6-luna': { provider: 'openai', model: 'gpt-6-luna' },
-  'openai:gpt-6.1-sol': { provider: 'openai', model: 'gpt-6.1-sol' },
-  'openai:gpt-6-astra': { provider: 'openai', model: 'gpt-6-astra' },
+  'openai:gpt-6.1-terra': { provider: 'openai', model: 'gpt-6.1-terra' },
+  'openai:gpt-6.2-sol': { provider: 'openai', model: 'gpt-6.2-sol' },
+  'openai:gpt-6.2-astra': { provider: 'openai', model: 'gpt-6.2-astra' },
 };
 
 // Setup side panel behavior to open on action click
